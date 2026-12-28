@@ -1,0 +1,7 @@
+*.exe
+*.msix
+*.zip
+*.log
+bin/
+obj/
+.vs/

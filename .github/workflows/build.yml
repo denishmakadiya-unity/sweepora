@@ -1,0 +1,23 @@
+name: Build and check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        shell: cmd
+        run: |
+          set CSC=%SystemRoot%\Microsoft.NET\Framework64\v4.0.30319\csc.exe
+          set REFS=/r:System.ServiceProcess.dll /r:System.Management.dll /r:Microsoft.CSharp.dll
+          %CSC% /nologo /codepage:65001 /target:winexe /optimize+ /win32res:src\pc.res %REFS% /out:Sweepora.exe src\*.cs || exit /b 1
+          %CSC% /nologo /codepage:65001 /main:CheckOnWindows %REFS% /out:check.exe src\*.cs tests\CheckOnWindows.cs
+      - name: Self-check
+        shell: cmd
+        run: check.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Sweepora
+          path: Sweepora.exe
